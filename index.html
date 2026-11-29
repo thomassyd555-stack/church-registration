@@ -24,7 +24,8 @@ button:disabled{opacity:.6}button.s{background:var(--g2);color:var(--g);width:au
 <div class="card" id="formCard"><form id="f" autocomplete="off">
 <label>نوع الجهة</label><select id="kind"><option>كنيسة</option><option>منشأة كشفية</option></select>
 <label>الاسم <small>(اسم الكنيسة أو المنشأة)</small></label><input id="name" required maxlength="120">
-<div class="row"><div><label>المحافظة</label><input id="gov" maxlength="60"></div><div><label>المدينة / المنطقة</label><input id="city" maxlength="60"></div></div>
+<label>اسم المجموعة <small>(الفوج أو المجموعة الكشفية)</small></label><input id="grp" required maxlength="120">
+<div class="row"><div><label>المحافظة</label><select id="gov" required><option value="">اختر المحافظة</option></select></div><div><label>المدينة / المنطقة</label><select id="city" required disabled><option value="">اختر المحافظة أولا</option></select></div></div>
 <label>العنوان</label><input id="addr" maxlength="300">
 <label>رقم التليفون</label><input id="phone" type="tel" inputmode="tel" maxlength="30" dir="ltr">
 <label>اسم القائد المسؤول</label><input id="leader" required maxlength="100">
@@ -41,18 +42,24 @@ button:disabled{opacity:.6}button.s{background:var(--g2);color:var(--g);width:au
 <script>
 const SB='https://mhpfeyxcqfzbwetfipyt.supabase.co',KEY='sb_publishable_moPoxgA6pUYxKcsCVvhwKQ_HAATX-hO';
 const $=s=>document.querySelector(s);
+const AREAS={"القاهرة": ["مصر الجديدة", "مدينة نصر", "شبرا", "الزيتون", "المطرية", "عين شمس", "النزهة", "وسط البلد", "الأزبكية", "الفجالة", "العباسية", "الوايلي", "روض الفرج", "الساحل", "حدائق القبة", "المعادي", "حلوان", "المرج", "المقطم", "التجمع الخامس", "القاهرة الجديدة", "الشروق", "بدر", "العبور", "الزمالك", "الدقي (الجيزة)", "مصر القديمة", "السيدة زينب", "منشية ناصر", "الخليفة", "الدرب الأحمر", "باب الشعرية", "بولاق", "الشرابية", "التبين", "15 مايو", "أخرى"], "الجيزة": ["الدقي", "المهندسين", "العجوزة", "إمبابة", "الهرم", "فيصل", "العمرانية", "بولاق الدكرور", "الوراق", "المنيب", "الجيزة", "6 أكتوبر", "الشيخ زايد", "حدائق الأهرام", "أوسيم", "كرداسة", "الصف", "العياط", "أطفيح", "الحوامدية", "البدرشين", "منشأة القناطر", "أبو النمرس", "الواحات البحرية", "أخرى"], "الإسكندرية": ["المنتزه", "شرق", "وسط", "الجمرك", "العطارين", "اللبان", "محرم بك", "كرموز", "الشاطبي", "سموحة", "سيدي جابر", "محطة الرمل", "ستانلي", "كليوباترا", "العجمي", "برج العرب", "العامرية", "المندرة", "العصافرة", "فيكتوريا", "أخرى"], "القليوبية": ["بنها", "شبرا الخيمة", "القناطر الخيرية", "الخانكة", "قليوب", "كفر شكر", "طوخ", "شبين القناطر", "الخصوص", "العبور", "أخرى"], "الدقهلية": ["المنصورة", "طلخا", "ميت غمر", "دكرنس", "أجا", "السنبلاوين", "المنزلة", "بلقاس", "شربين", "تمي الأمديد", "ميت سلسيل", "الجمالية", "أخرى"], "الشرقية": ["الزقازيق", "العاشر من رمضان", "بلبيس", "منيا القمح", "أبو حماد", "ههيا", "ديرب نجم", "فاقوس", "أبو كبير", "الحسينية", "كفر صقر", "أخرى"], "الغربية": ["طنطا", "المحلة الكبرى", "كفر الزيات", "زفتى", "السنطة", "بسيون", "سمنود", "قطور", "أخرى"], "المنوفية": ["شبين الكوم", "مدينة السادات", "منوف", "أشمون", "الباجور", "قويسنا", "بركة السبع", "تلا", "الشهداء", "أخرى"], "البحيرة": ["دمنهور", "كفر الدوار", "رشيد", "إدكو", "أبو حمص", "الدلنجات", "كوم حمادة", "إيتاي البارود", "حوش عيسى", "شبراخيت", "أبو المطامير", "وادي النطرون", "النوبارية", "أخرى"], "كفر الشيخ": ["كفر الشيخ", "دسوق", "فوة", "بيلا", "مطوبس", "سيدي سالم", "الحامول", "بلطيم", "قلين", "الرياض", "أخرى"], "دمياط": ["دمياط", "دمياط الجديدة", "رأس البر", "فارسكور", "كفر سعد", "الزرقا", "كفر البطيخ", "أخرى"], "بورسعيد": ["بورسعيد", "بورفؤاد", "حي الشرق", "حي الضواحي", "حي العرب", "حي المناخ", "أخرى"], "الإسماعيلية": ["الإسماعيلية", "فايد", "القنطرة", "التل الكبير", "أبو صوير", "القصاصين", "أخرى"], "السويس": ["السويس", "الأربعين", "فيصل", "عتاقة", "الجناين", "أخرى"], "شمال سيناء": ["العريش", "الشيخ زويد", "رفح", "بئر العبد", "الحسنة", "نخل", "أخرى"], "جنوب سيناء": ["الطور", "شرم الشيخ", "دهب", "نويبع", "طابا", "سانت كاترين", "رأس سدر", "أبو رديس", "أخرى"], "الفيوم": ["الفيوم", "الفيوم الجديدة", "سنورس", "إطسا", "طامية", "إبشواي", "يوسف الصديق", "أخرى"], "بني سويف": ["بني سويف", "بني سويف الجديدة", "الواسطى", "ناصر", "إهناسيا", "ببا", "الفشن", "سمسطا", "أخرى"], "المنيا": ["المنيا", "ملوي", "مغاغة", "بني مزار", "سمالوط", "العدوة", "أبو قرقاص", "مطاي", "دير مواس", "أخرى"], "أسيوط": ["أسيوط", "ديروط", "القوصية", "منفلوط", "أبنوب", "أبوتيج", "الغنايم", "صدفا", "الفتح", "ساحل سليم", "البداري", "أخرى"], "سوهاج": ["سوهاج", "أخميم", "جرجا", "طهطا", "المراغة", "البلينا", "دار السلام", "المنشاة", "طما", "جهينة", "ساقلتة", "أخرى"], "قنا": ["قنا", "نجع حمادي", "دشنا", "قوص", "أبوتشت", "فرشوط", "نقادة", "الوقف", "قفط", "أخرى"], "الأقصر": ["الأقصر", "إسنا", "أرمنت", "الطود", "القرنة", "البياضية", "أخرى"], "أسوان": ["أسوان", "إدفو", "كوم أمبو", "دراو", "نصر النوبة", "أبو سمبل", "أخرى"], "البحر الأحمر": ["الغردقة", "سفاجا", "القصير", "مرسى علم", "رأس غارب", "الشلاتين", "أخرى"], "الوادي الجديد": ["الخارجة", "الداخلة", "الفرافرة", "باريس", "بلاط", "أخرى"], "مطروح": ["مرسى مطروح", "الحمام", "العلمين", "الضبعة", "سيدي براني", "السلوم", "سيوة", "النجيلة", "أخرى"]};
+const gov=document.querySelector('#gov'),city=document.querySelector('#city');
+Object.keys(AREAS).forEach(g=>gov.add(new Option(g,g)));
+gov.onchange=()=>{city.length=0;if(!gov.value){city.add(new Option('اختر المحافظة أولا',''));city.disabled=true;return}
+ city.add(new Option('اختر المدينة / المنطقة',''));AREAS[gov.value].forEach(a=>city.add(new Option(a,a)));city.disabled=false};
+
 $('#f').addEventListener('submit',async e=>{
  e.preventDefault();const b=$('#go'),er=$('#err');er.style.display='none';b.disabled=true;b.textContent='جاري الإنشاء...';
  try{
   const r=await fetch(SB+'/rest/v1/rpc/create_church',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},
-   body:JSON.stringify({p_name:$('#name').value,p_kind:$('#kind').value,p_city:$('#city').value,p_governorate:$('#gov').value,p_address:$('#addr').value,p_phone:$('#phone').value,p_leader_name:$('#leader').value,p_description:$('#desc').value})});
+   body:JSON.stringify({p_name:$('#name').value,p_kind:$('#kind').value,p_city:$('#city').value,p_group_name:$('#grp').value,p_governorate:$('#gov').value,p_address:$('#addr').value,p_phone:$('#phone').value,p_leader_name:$('#leader').value,p_description:$('#desc').value})});
   const j=await r.json();
   if(!r.ok)throw new Error(j.message||'حدث خطأ، حاول مرة أخرى');
-  $('#dn').textContent=j.name;$('#tc').textContent=j.team_code;$('#lc').textContent=j.leader_code;
+  $('#dn').textContent=j.name+(j.group_name?' - '+j.group_name:'');$('#tc').textContent=j.team_code;$('#lc').textContent=j.leader_code;
   $('#formCard').style.display='none';$('#done').style.display='block';window.scrollTo(0,0);
  }catch(x){er.textContent=x.message;er.style.display='block'}
  b.disabled=false;b.textContent='إنشاء كود الكنيسة';
 });
 document.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('#'+x.dataset.c).textContent);x.textContent='تم'});
-$('#again').onclick=()=>{$('#f').reset();$('#done').style.display='none';$('#formCard').style.display='block'};
+$('#again').onclick=()=>{$('#f').reset();city.length=0;city.add(new Option('اختر المحافظة أولا',''));city.disabled=true;$('#done').style.display='none';$('#formCard').style.display='block'};
 </script></body></html>
